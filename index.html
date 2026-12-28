@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>开心农场 · 经典版</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌻</text></svg>">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  color:#3d2b1f;background:#e8f6d6;overflow-x:hidden;
+  background-image:radial-gradient(circle at 15% -10%,#d6f1ff 0,transparent 55%),linear-gradient(#cfeeff 0%,#eaf7d9 48%,#d7efbc 100%);
+  background-attachment:fixed;
+}
+.wrap{max-width:1200px;margin:0 auto;padding:14px 14px 46px}
+
+/* ---------- 顶部 HUD ---------- */
+.hud{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  background:linear-gradient(#d59a54,#b0702f);border:3px solid #7a471c;border-radius:20px;
+  padding:10px 16px;box-shadow:0 6px 0 #6b3f19,0 14px 26px rgba(90,55,20,.25);color:#fff8ea}
+.me{display:flex;align-items:center;gap:10px;min-width:230px}
+.ava{width:52px;height:52px;border-radius:50%;background:radial-gradient(#ffe9bd,#f2c67d);
+  border:3px solid #ffe9bd;display:grid;place-items:center;font-size:27px;box-shadow:inset 0 -4px 8px rgba(150,90,20,.25)}
+.me-name{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:.5px}
+.lv{background:#ffd45e;color:#7a471c;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:800;box-shadow:0 2px 0 #c9922a}
+.expbar{position:relative;width:180px;height:12px;border-radius:8px;background:rgba(60,30,10,.42);
+  margin-top:5px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+.expbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8be05a,#4fc02a);border-radius:8px;transition:width .4s}
+.expbar b{position:absolute;inset:0;text-align:center;font-size:9px;line-height:12px;font-weight:600;color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.55);letter-spacing:.3px}
+.money{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(60,30,10,.3);border:1.5px solid rgba(255,235,200,.35);border-radius:12px;
+  padding:6px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px}
+.pill b{font-size:15px;color:#ffe9a8}
+.icobtn{background:#fff8ea;color:#7a471c;border:none;border-radius:12px;padding:7px 11px;font-size:14px;
+  font-weight:800;cursor:pointer;box-shadow:0 3px 0 #8a5a24;font-family:inherit}
+.icobtn:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a24}
+
+/* ---------- 导航 ---------- */
+.tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap;padding:2px 2px 6px}
+.tab{flex:0 0 auto;border:none;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;
+  padding:9px 18px;border-radius:14px;background:#fdf6e6;color:#8a5a2a;
+  border:2px solid #d7b98b;box-shadow:0 3px 0 #cbae83;transition:.15s}
+.tab.on{background:linear-gradient(#8fd35c,#5fae3c);color:#fff;border-color:#4a8c2c;box-shadow:0 3px 0 #3f7a25}
+.tab:active{transform:translateY(2px);box-shadow:none}
+
+/* ---------- 农场场景 ---------- */
+.farm-wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.scene{position:relative;border-radius:22px;border:4px solid #7a471c;overflow:hidden;
+  background:linear-gradient(#a3daff 0%,#d5f0ff 42%,#a8df6f 43%,#79c549 100%);
+  box-shadow:0 8px 0 #6b3f19,0 18px 30px rgba(70,45,15,.22);padding:14px 14px 10px;min-height:360px}
+.scene.friend{background:linear-gradient(#ffd9a6 0%,#ffeccd 42%,#b9e57c 43%,#8ecb52 100%)}
+.sun{position:absolute;right:34px;top:18px;width:58px;height:58px;border-radius:50%;
+  background:radial-gradient(#fff8b0,#ffd23f 65%,#ffb62e);box-shadow:0 0 34px 12px rgba(255,214,80,.55);animation:pulse 5s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.cloud{position:absolute;height:26px;background:#fff;border-radius:20px;opacity:.92;filter:blur(.3px)}
+.cloud::before,.cloud::after{content:'';position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:34px;height:34px;left:12px;top:-15px}
+.cloud::after{width:24px;height:24px;right:12px;top:-11px}
+.c1{width:76px;left:8%;top:28px;animation:drift 36s linear infinite}
+.c2{width:60px;left:44%;top:64px;animation:drift 48s linear infinite;animation-delay:-12s}
+.c3{width:92px;left:70%;top:112px;opacity:.6;animation:drift 60s linear infinite;animation-delay:-30s}
+@keyframes drift{0%{transform:translateX(-30px)}50%{transform:translateX(30px)}100%{transform:translateX(-30px)}}
+.scene-bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.scene-title{font-size:16px;font-weight:800;color:#2c4a17;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.scene-title .hint{font-weight:500;font-size:12px;color:#41682a;opacity:.85;margin-left:6px}
+.quick{display:flex;gap:6px}
+.mini{border:none;font-family:inherit;font-size:12px;font-weight:700;padding:6px 11px;border-radius:10px;
+  background:#fff9e8;color:#7a471c;cursor:pointer;box-shadow:0 2px 0 #c9a878;border:1.5px solid #e2c79b}
+.mini:active{transform:translateY(2px);box-shadow:none}
+.mini.green{background:linear-gradient(#9adc62,#63b23e);color:#fff;border-color:#4b8f2b;box-shadow:0 2px 0 #3f7a25}
+
+.grid{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.plot{position:relative;aspect-ratio:1/1;border-radius:14px;cursor:pointer;overflow:hidden;
+  background:linear-gradient(#c58f62,#a16b43);
+  box-shadow:inset 0 -7px 0 rgba(90,50,20,.2),inset 0 4px 0 rgba(255,255,255,.16),0 4px 0 #7a471c;
+  transition:transform .1s}
+.plot::before{content:'';position:absolute;inset:0;opacity:.4;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 3px,transparent 3px 13px)}
+.plot:active{transform:translateY(2px)}
+.plot.soil1{background:linear-gradient(#d57c4e,#b25a33)}
+.plot.soil2{background:linear-gradient(#5d4a3d,#3a2d25)}
+.plot.locked{background:linear-gradient(#bcab93,#95826c)}
+.plot.locked::after{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 6px,transparent 6px 14px)}
+.lockbox{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff}
+.lkicon{font-size:19px;filter:grayscale(.2)}
+.lktxt{font-size:11px;font-weight:800;background:rgba(60,40,20,.45);padding:0 6px;border-radius:6px}
+.lkprice{font-size:9px;font-weight:700;opacity:.95}
+.plus{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:rgba(255,255,255,.65);font-weight:300}
+.soiltag{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:9px;color:rgba(255,255,255,.85);font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.plant{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);line-height:1;
+  filter:drop-shadow(0 3px 3px rgba(60,30,10,.3));transition:font-size .3s}
+.plant.g1{font-size:17px;opacity:.9}
+.plant.g2{font-size:25px}
+.plant.g3{font-size:29px}
+.plant.ready{font-size:36px;animation:bob 1.7s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(255,240,150,.9))}
+@keyframes bob{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-56%)}}
+.cname{position:absolute;left:0;right:0;bottom:13px;text-align:center;font-size:10px;font-weight:700;color:#fff;
+  text-shadow:0 1px 2px rgba(40,20,0,.6);white-space:nowrap;overflow:hidden}
+.bar{position:absolute;left:7px;right:7px;bottom:6px;height:5px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe066,#ffb02e);border-radius:4px;transition:width .5s linear}
+.timer{position:absolute;left:0;right:0;bottom:13px;text-align:center;font-size:9px;font-weight:700;color:#fff4d0;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.plot:has(.bar) .cname{bottom:auto;top:5px;font-size:9px;opacity:.95}
+.badges{position:absolute;right:3px;top:3px;display:flex;flex-direction:column;gap:2px;align-items:flex-end}
+.bd{font-size:9px;font-style:normal;background:rgba(255,255,255,.88);border-radius:6px;padding:0 3px;line-height:13px;
+  box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.rtag{position:absolute;left:3px;top:3px;font-size:9px;font-weight:800;color:#fff;background:linear-gradient(#7ed957,#4aa524);
+  border-radius:6px;padding:1px 5px;box-shadow:0 1px 2px rgba(0,0,0,.25);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.55}}
+.stolen{position:absolute;left:0;right:0;bottom:-1px;text-align:center;font-size:8px;color:#ffd9d9;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.scene-foot{margin-top:10px;font-size:11px;font-weight:600;color:#3f5f28;text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.fhead{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;color:#6b3d12;
+  background:rgba(255,255,255,.6);border-radius:12px;padding:7px 10px;margin-bottom:10px;font-size:14px}
+
+/* ---------- 侧栏 ---------- */
+.panel{display:flex;flex-direction:column;gap:12px}
+.card{background:#fffdf5;border:2px solid #e2c79b;border-radius:16px;padding:12px 13px;box-shadow:0 4px 0 rgba(200,170,120,.45)}
+.card-h{font-size:13px;font-weight:800;color:#8a5a2a;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}
+.card-h .sub{font-weight:600;font-size:11px;color:#a98a5c}
+.log{list-style:none;margin:0;padding:0;max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.log li{font-size:12px;line-height:1.45;color:#5a4530;background:#fdf6e6;border-radius:9px;padding:6px 8px;border-left:3px solid #e5c98f}
+.log .empty{color:#a98a5c;font-style:normal;border-left-color:#efe0c4}
+.tinyrow{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px dashed #eddfc4;color:#5a4530}
+.tinyrow:last-child{border:none}
+.tinyrow b{color:#8a5a2a}
+.progline{height:7px;border-radius:5px;background:#efe2c8;overflow:hidden;margin-top:4px}
+.progline i{display:block;height:100%;background:linear-gradient(90deg,#8ed95c,#4fae2c);border-radius:5px}
+
+/* ---------- 列表/卡片通用 ---------- */
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 0 12px;flex-wrap:wrap}
+.page-h h2{margin:0;font-size:19px;color:#3f5f28}
+.page-h p{margin:3px 0 0;font-size:12px;color:#6b7f52}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.item{background:#fffdf5;border:2px solid #e2c79b;border-radius:16px;padding:11px;display:flex;flex-direction:column;gap:6px;
+  box-shadow:0 4px 0 rgba(200,170,120,.4);position:relative;overflow:hidden}
+.item.lock{opacity:.62;filter:grayscale(.35)}
+.item .row1{display:flex;align-items:center;gap:8px}
+.item .ico{font-size:28px;line-height:1}
+.item .nm{font-weight:800;font-size:14px;color:#4a3521}
+.item .tagm{font-size:10px;color:#96753f;font-weight:700}
+.item .meta{font-size:11px;color:#6d5a42;line-height:1.6}
+.item .meta b{color:#a4722f}
+.btn{border:none;font-family:inherit;font-size:13px;font-weight:800;padding:8px 12px;border-radius:11px;cursor:pointer;
+  background:linear-gradient(#9adc62,#5fb037);color:#fff;box-shadow:0 3px 0 #3f7a25;border:1.5px solid rgba(255,255,255,.25)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.ghost{background:#fff6e2;color:#8a5a2a;border:1.5px solid #ddbf90;box-shadow:0 3px 0 #d3b483}
+.btn.warn{background:linear-gradient(#ff9a7a,#e8623c);box-shadow:0 3px 0 #a8401f}
+.btn:disabled{background:#ddd3c2;color:#fff;box-shadow:none;cursor:not-allowed;border-color:transparent}
+.btn.wide{width:100%}
+.rowline{display:flex;align-items:center;gap:10px;background:#fffdf5;border:2px solid #e2c79b;border-radius:14px;
+  padding:9px 12px;margin-bottom:8px;box-shadow:0 3px 0 rgba(200,170,120,.35)}
+.rowline .ico{font-size:24px;width:30px;text-align:center}
+.rowline .grow{flex:1;min-width:0}
+.rowline .nm{font-weight:800;font-size:13px;color:#4a3521}
+.rowline .sub{font-size:11px;color:#8d7550;margin-top:2px}
+.rowline .ops{display:flex;gap:6px;flex-wrap:wrap}
+.friend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.fcard{background:#fffdf5;border:2px solid #e2c79b;border-radius:16px;padding:12px;box-shadow:0 4px 0 rgba(200,170,120,.4);
+  display:flex;flex-direction:column;gap:8px}
+.fcard .top{display:flex;align-items:center;gap:10px}
+.fcard .fav{width:44px;height:44px;border-radius:50%;background:radial-gradient(#ffeec6,#f0cb8a);display:grid;place-items:center;font-size:24px;border:2px solid #e8cfa0}
+.fcard .fname{font-weight:800;font-size:14px;color:#4a3521}
+.fcard .fmeta{font-size:11px;color:#8d7550}
+.affline{height:6px;border-radius:4px;background:#efe2c8;overflow:hidden}
+.affline i{display:block;height:100%;background:linear-gradient(90deg,#ff9ec4,#f5649b)}
+.rank{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:12px;border-bottom:1px dashed #eddfc4}
+.rank:last-child{border:none}
+.rank .no{width:20px;height:20px;border-radius:50%;background:#efe2c8;display:grid;place-items:center;font-weight:800;font-size:11px;color:#8a5a2a}
+.rank .no.g1{background:#ffd45e}.rank .no.g2{background:#dfe3e8}.rank .no.g3{background:#f0c08a}
+.rank .me{color:#4fae2c;font-weight:800}
+
+/* ---------- 弹层 ---------- */
+#modal{position:fixed;inset:0;z-index:99;display:none}
+#modal.on{display:block}
+.mask{position:absolute;inset:0;background:rgba(40,25,10,.45);display:flex;align-items:center;justify-content:center;padding:16px;
+  backdrop-filter:blur(2px);animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:430px;background:#fffdf7;border-radius:20px;border:3px solid #d9b985;
+  box-shadow:0 18px 40px rgba(50,30,10,.4);overflow:hidden;animation:pop .2s cubic-bezier(.2,1.4,.5,1);max-height:88vh;display:flex;flex-direction:column}
+@keyframes pop{from{transform:scale(.92) translateY(10px);opacity:.6}}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;font-weight:800;font-size:15px;color:#fff;
+  background:linear-gradient(#c98b45,#a86a2f)}
+.sheet-h .x{background:rgba(255,255,255,.22);border:none;color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:13px;font-family:inherit}
+.sheet-b{padding:14px 15px;overflow-y:auto;font-size:13px;color:#5a4530;line-height:1.65}
+.sheet-f{padding:0 15px 15px;display:flex;gap:8px;flex-wrap:wrap}
+.sheet-f .btn{flex:1}
+.kv{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #eddfc4;font-size:12.5px}
+.kv:last-child{border:none}
+.kv b{color:#8a5a2a}
+.note{font-size:11.5px;color:#96753f;background:#fdf3df;border-radius:9px;padding:7px 9px;margin-top:8px;line-height:1.6}
+.seedlist{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:4px}
+.seedbtn{display:flex;align-items:center;gap:6px;background:#fdf6e6;border:1.5px solid #e6cfa3;border-radius:11px;
+  padding:7px 8px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;color:#5a4530;text-align:left}
+.seedbtn:active{transform:translateY(1px)}
+.seedbtn .cnt{margin-left:auto;font-size:11px;color:#a4722f}
+.seedbtn.lock{opacity:.5;cursor:not-allowed}
+.actiongrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.actiongrid .btn{padding:10px}
+
+/* ---------- toast ---------- */
+#toasts{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none}
+.toast{background:rgba(48,32,16,.92);color:#fff5df;font-size:13px;font-weight:600;padding:9px 16px;border-radius:12px;
+  box-shadow:0 8px 20px rgba(0,0,0,.3);animation:tin .25s ease-out;max-width:84vw;text-align:center}
+.toast.ok{background:rgba(58,130,32,.95)}
+.toast.bad{background:rgba(176,60,34,.95)}
+@keyframes tin{from{transform:translateY(-10px);opacity:0}}
+
+@media (max-width:980px){
+  .farm-wrap{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .panel{flex-direction:row;flex-wrap:wrap}
+  .panel .card{flex:1 1 260px}
+}
+@media (max-width:560px){
+  .wrap{padding:10px 10px 40px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .expbar{width:130px}
+  .hud{padding:9px 11px;gap:9px}
+  .ava{width:44px;height:44px;font-size:23px}
+  .tab{padding:8px 13px;font-size:13px}
+  .seedlist{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hud">
+    <div class="me">
+      <div class="ava" id="ava">🧑‍🌾</div>
+      <div>
+        <div class="me-name"><span id="nameText">开心农夫</span><span class="lv" id="lvText">Lv.1</span></div>
+        <div class="expbar"><i id="expfill"></i><b id="expText">0/80</b></div>
+      </div>
+    </div>
+    <div class="money">
+      <div class="pill">💰 <b id="coins">0</b></div>
+      <div class="pill">🕵️ <b id="stealLeft">15</b><span style="font-size:11px;opacity:.8">次</span></div>
+      <button class="icobtn" onclick="showHelp()">❓玩法</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+  <main id="view"></main>
+</div>
+<div id="toasts"></div>
+<div id="modal"></div>
+
+<script>
+/* =====================================================================
+   开心农场 · 经典版   —— 单文件离线养成游戏
+   玩法：种植 / 浇水 / 除草 / 除虫 / 收菜 / 卖菜 / 偷菜 / 帮好友 / 送礼
+   ===================================================================== */
+
+/* ---------------------------- 静态数据 ---------------------------- */
+const CROPS = [
+  {id:'luobo',      name:'白萝卜',  icon:'🥕', seed:10,   sell:22,   time:60,   exp:4,   yield:2, lv:1},
+  {id:'baicai',     name:'大白菜',  icon:'🥬', seed:16,   sell:34,   time:100,  exp:6,   yield:2, lv:1},
+  {id:'tudou',      name:'土豆',    icon:'🥔', seed:24,   sell:50,   time:150,  exp:9,   yield:3, lv:2},
+  {id:'yumi',       name:'玉米',    icon:'🌽', seed:36,   sell:76,   time:220,  exp:13,  yield:3, lv:3},
+  {id:'fanqie',     name:'番茄',    icon:'🍅', seed:52,   sell:110,  time:300,  exp:18,  yield:3, lv:4},
+  {id:'caomei',     name:'草莓',    icon:'🍓', seed:72,   sell:152,  time:400,  exp:24,  yield:4, lv:5},
+  {id:'qiezi',      name:'茄子',    icon:'🍆', seed:96,   sell:204,  time:520,  exp:31,  yield:4, lv:6},
+  {id:'huanggua',   name:'黄瓜',    icon:'🥒', seed:120,  sell:256,  time:640,  exp:38,  yield:4, lv:7},
+  {id:'nangua',     name:'南瓜',    icon:'🎃', seed:150,  sell:320,  time:760,  exp:46,  yield:5, lv:8},
+  {id:'xigua',      name:'西瓜',    icon:'🍉', seed:190,  sell:405,  time:900,  exp:55,  yield:5, lv:10},
+  {id:'putao',      name:'葡萄',    icon:'🍇', seed:240,  sell:512,  time:1050, exp:65,  yield:5, lv:12},
+  {id:'boluo',      name:'菠萝',    icon:'🍍', seed:300,  sell:640,  time:1200, exp:76,  yield:6, lv:14},
+  {id:'xiangrikui', name:'向日葵',  icon:'🌻', seed:380,  sell:810,  time:1400, exp:88,  yield:6, lv:16},
+  {id:'yingtao',    name:'樱桃',    icon:'🍒', seed:470,  sell:1000, time:1600, exp:100, yield:6, lv:18},
+  {id:'mihoutao',   name:'猕猴桃',  icon:'🥝', seed:580,  sell:1230, time:1800, exp:115, yield:7, lv:20},
+  {id:'meigui',     name:'玫瑰',    icon:'🌹', seed:700,  sell:1490, time:2000, exp:130, yield:7, lv:22},
+  {id:'huolongguo', name:'火龙果',  icon:'🍈', seed:850,  sell:1800, time:2400, exp:150, yield:8, lv:24},
+  {id:'lingzhi',    name:'灵芝',    icon:'🍄', seed:1100, sell:2350, time:3000, exp:180, yield:8, lv:26}
+];
+const CROP_MAP = {};
+CROPS.forEach(c => CROP_MAP[c.id] = c);
+
+const SOILS = [
+  {name:'黄土',   mul:1,    cost:0,     lv:1,  desc:'普通土地'},
+  {name:'红土地', mul:0.88, cost:3000,  lv:5,  desc:'生长时间 -12%'},
+  {name:'黑土地', mul:0.75, cost:12000, lv:10, desc:'生长时间 -25%'}
+];
+
+const ITEMS = {
+  fer:     {key:'fer',     name:'化肥',   icon:'🧪', price:15, desc:'立刻催熟 30%，每块地一次'},
+  pesti:   {key:'pesti',   name:'杀虫剂', icon:'🧴', price:8,  desc:'立刻消灭虫子'},
+  herb:    {key:'herb',    name:'除草剂', icon:'🧹', price:8,  desc:'立刻清除杂草'},
+  dogfood: {key:'dogfood', name:'狗粮',   icon:'🍖', price:30, desc:'偷菜时自动喂狗，这一次不会被咬'}
+};
+
+/* 18 块地：解锁等级与价格 */
+const LAND_SLOTS = [
+  {lv:1,price:0},      {lv:1,price:0},      {lv:1,price:0},
+  {lv:1,price:0},      {lv:1,price:0},      {lv:1,price:0},
+  {lv:2,price:1200},   {lv:3,price:2600},   {lv:4,price:4200},
+  {lv:5,price:6000},   {lv:6,price:8000},   {lv:7,price:10500},
+  {lv:9,price:14000},  {lv:11,price:18000}, {lv:13,price:23000},
+  {lv:15,price:29000}, {lv:18,price:36000}, {lv:21,price:45000}
+];
+
+const FRIEND_SEED = [
+  {name:'邻居老王', avatar:'👨‍🌾', lv:12, dog:true,  say:'地里的菜熟了喊我一声啊'},
+  {name:'阿香',     avatar:'👩‍🌾', lv:8,  dog:false, say:'今天又晒了一整天日头'},
+  {name:'小豆子',   avatar:'🧑‍🌾', lv:5,  dog:false, say:'我家的水萝卜可甜了'},
+  {name:'田野',     avatar:'🧔',   lv:15, dog:true,  say:'种地这事，急不得'},
+  {name:'花姐',     avatar:'👩',   lv:20, dog:true,  say:'玫瑰开了，来看看不'},
+  {name:'铁蛋',     avatar:'👦',   lv:10, dog:false, say:'谁偷我的瓜我跟他急'},
+  {name:'春妮',     avatar:'👧',   lv:7,  dog:false, say:'我家的虫子又多了…'}
+];
+
+const TASKS = [
+  {k:'plant',   name:'播种能手', desc:'播种 5 次',            target:5, coins:80,  exp:10},
+  {k:'harvest', name:'丰收时刻', desc:'收获 8 次',            target:8, coins:160, exp:25},
+  {k:'weed',    name:'田园卫士', desc:'在自家除草除虫 5 次',  target:5, coins:120, exp:15},
+  {k:'steal',   name:'顺手牵羊', desc:'去好友家偷菜 3 次',    target:3, coins:100, exp:15},
+  {k:'help',    name:'热心邻居', desc:'帮好友除草除虫 3 次',  target:3, coins:100, exp:20}
+];
+
+const STEAL_LIMIT = 15;
+const LS_KEY = 'happy_farm_classic_v1';
+
+/* ---------------------------- 状态 ---------------------------- */
+let state = null;
+let tab = 'farm';
+let curFriend = null;
+const CELLS = new Map();
+let saveTimer = null;
+
+function today(){
+  const d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+}
+function fmtN(n){ return Number(n).toLocaleString('zh-CN'); }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function fmtTime(ms){
+  if(ms <= 0) return '';
+  const s = Math.ceil(ms/1000);
+  if(s >= 3600){ const h=Math.floor(s/3600), m=Math.floor((s%3600)/60); return h+'时'+m+'分'; }
+  if(s >= 60){ const m=Math.floor(s/60), ss=s%60; return m+':'+String(ss).padStart(2,'0'); }
+  return s+'秒';
+}
+function expNeed(lv){ return Math.round(80 * Math.pow(1.26, lv - 1)); }
+
+/* ---------------------------- 初始化数据 ---------------------------- */
+function makeFriendPlot(f){
+  const pool = CROPS.filter(c => c.lv <= Math.max(1, f.lv));
+  const c = rand(pool);
+  return {
+    crop:{
+      id:c.id,
+      plantedAt: Date.now() - Math.random() * c.time * 1000 * 1.55,
+      water: Math.random() < 0.3 ? 1 : 0,
+      weed: Math.random() < 0.22,
+      pest: Math.random() < 0.18,
+      stolen: null
+    },
+    emptyAt: 0
+  };
+}
+function makeFriend(f, i){
+  const n = 6 + Math.floor(f.lv / 3);
+  const plots = [];
+  for(let k=0;k<n;k++) plots.push(makeFriendPlot(f));
+  return {id:'f'+i, name:f.name, avatar:f.avatar, lv:f.lv, dog:f.dog, say:f.say, affection:0, plots};
+}
+function newState(){
+  return {
+    v: 1,
+    seenIntro: false,
+    dog: false,
+    player: {name:'开心农夫', avatar:'🧑‍🌾', level:1, exp:0, coins:800},
+    plots: LAND_SLOTS.map((s,i) => ({i, unlocked: i < 6, needLv: s.lv, price: s.price, soil: 0, crop: null})),
+    seeds: {luobo:4, baicai:3},
+    bag: {},
+    items: {fer:2, pesti:1, herb:1, dogfood:0},
+    friends: FRIEND_SEED.map(makeFriend),
+    daily: {date: today(), tasks:{plant:0, harvest:0, weed:0, steal:0, help:0}, claimed:{}},
+    stealDate: today(),
+    stealUsed: 0,
+    stats: {plant:0, harvest:0, steal:0, help:0, earn:0},
+    log: [],
+    created: Date.now()
+  };
+}
+
+/* ---------------------------- 存档 ---------------------------- */
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+function saveSoon(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 1500);
+}
+function load(){
+  let raw = null;
+  try{ raw = localStorage.getItem(LS_KEY); }catch(e){}
+  if(!raw){ state = newState(); return false; }
+  try{
+    const s = JSON.parse(raw);
+    if(!s || !s.plots || !s.player){ state = newState(); return false; }
+    state = Object.assign(newState(), s);
+    state.player = Object.assign({name:'开心农夫', avatar:'🧑‍🌾', level:1, exp:0, coins:800}, s.player);
+    state.stats = Object.assign({plant:0, harvest:0, steal:0, help:0, earn:0}, s.stats || {});
+    state.items = Object.assign({fer:0, pesti:0, herb:0, dogfood:0}, s.items || {});
+    state.dog = !!s.dog;
+    state.daily = s.daily && s.daily.tasks ? s.daily : newState().daily;
+    if(!state.friends || !state.friends.length) state.friends = newState().friends;
+    return true;
+  }catch(e){
+    state = newState();
+    return false;
+  }
+}
+
+/* ---------------------------- 提示 ---------------------------- */
+function toast(msg, type){
+  const box = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast' + (type ? ' ' + type : '');
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(()=>{ el.style.transition='opacity .3s, transform .3s'; el.style.opacity='0'; el.style.transform='translateY(-8px)'; }, 2100);
+  setTimeout(()=>{ el.remove(); }, 2500);
+  while(box.children.length > 4) box.firstChild.remove();
+}
+function log(msg){
+  state.log.unshift({t: Date.now(), m: msg});
+  state.log = state.log.slice(0, 40);
+}
+
+/* ---------------------------- 生长计算 ---------------------------- */
+function progressOf(p){
+  if(!p || !p.crop) return 0;
+  const c = CROP_MAP[p.crop.id];
+  if(!c) return 0;
+  const soilMul = SOILS[p.soil || 0].mul;
+  const dur = c.time * 1000 * soilMul;
+  const need = dur * (1 - clamp(p.crop.water || 0, 0, 2) * 0.08);
+  const speed = (p.crop.weed ? 0.78 : 1) * (p.crop.pest ? 0.8 : 1);
+  const elapsed = (Date.now() - p.crop.plantedAt) * speed;
+  return clamp(elapsed / need, 0, 1);
+}
+function remainOf(p){
+  if(!p || !p.crop) return 0;
+  const c = CROP_MAP[p.crop.id];
+  if(!c) return 0;
+  const soilMul = SOILS[p.soil || 0].mul;
+  const dur = c.time * 1000 * soilMul;
+  const need = dur * (1 - clamp(p.crop.water || 0, 0, 2) * 0.08);
+  const speed = (p.crop.weed ? 0.78 : 1) * (p.crop.pest ? 0.8 : 1);
+  const elapsed = (Date.now() - p.crop.plantedAt) * speed;
+  return Math.max(0, (need - elapsed) / speed);
+}
+
+/* ---------------------------- 经验/等级 ---------------------------- */
+function gainExp(n){
+  state.player.exp += n;
+  let leveled = false;
+  while(state.player.exp >= expNeed(state.player.level) && state.player.level < 40){
+    state.player.exp -= expNeed(state.player.level);
+    state.player.level++;
+    const bonus = state.player.level * 120;
+    state.player.coins += bonus;
+    leveled = true;
+    log('🎉 升级到 Lv.' + state.player.level + '，奖励 ' + bonus + ' 金币');
+    toast('🎉 升到 Lv.' + state.player.level + '，奖励 ' + bonus + ' 金币', 'ok');
+    const news = CROPS.filter(c => c.lv === state.player.level);
+    if(news.length) setTimeout(()=>toast('解锁新种子：' + news.map(c=>c.name).join('、')), 500);
+    const lands = state.plots.filter(p => !p.unlocked && p.needLv === state.player.level);
+    if(lands.length) setTimeout(()=>toast('可以开垦 ' + lands.length + ' 块新土地了'), 900);
+  }
+  if(leveled) updateHUD();
+}
+
+/* ---------------------------- HUD ---------------------------- */
+function setText(id, v){
+  const el = document.getElementById(id);
+  if(el) el.textContent = v;
+}
+function stealLeft(){
+  if(state.stealDate !== today()) return STEAL_LIMIT;
+  return Math.max(0, STEAL_LIMIT - state.stealUsed);
+}
+function updateHUD(){
+  const p = state.player;
+  setText('coins', fmtN(p.coins));
+  setText('lvText', 'Lv.' + p.level);
+  setText('nameText', p.name);
+  const need = expNeed(p.level);
+  setText('expText', p.exp + '/' + need);
+  const fill = document.getElementById('expfill');
+  if(fill) fill.style.width = clamp(p.exp / need * 100, 0, 100) + '%';
+  setText('stealLeft', stealLeft());
+}
+function ensureDaily(){
+  const d = today();
+  if(state.daily.date !== d){
+    state.daily = {date: d, tasks:{plant:0, harvest:0, weed:0, steal:0, help:0}, claimed:{}};
+  }
+  if(state.stealDate !== d){ state.stealDate = d; state.stealUsed = 0; }
+}
+
+/* ---------------------------- 地块渲染 ---------------------------- */
+function cellSig(c){
+  const stage = c.locked ? 'lock' : (!c.crop ? 'empty' : (c.prog >= 1 ? 'ready' : 'g' + Math.floor(c.prog * 4)));
+  return [c.mode, c.locked ? 1 : 0, stage, c.soil || 0, c.crop ? (c.crop.weed ? 1 : 0) : 0,
+          c.crop ? (c.crop.pest ? 1 : 0) : 0, c.crop ? (c.crop.stolen ? 1 : 0) : 0,
+          c.crop ? c.crop.id : '', c.crop ? (c.crop.water || 0) : 0].join('|');
+}
+function cellHTML(c){
+  if(c.mode === 'own' && c.locked){
+    return '<div class="lockbox"><div class="lkicon">🔒</div><div class="lktxt">Lv.' + c.needLv + '</div>' +
+           '<div class="lkprice">' + fmtN(c.price) + ' 💰</div></div>';
+  }
+  const crop = c.crop;
+  if(!crop) return '<div class="plus">＋</div><div class="soiltag">' + SOILS[c.soil || 0].name + '</div>';
+
+  const cd = CROP_MAP[crop.id];
+  const p = c.prog;
+  let cls = 'g1', icon = '🌱';
+  if(p >= 1){ cls = 'ready'; icon = cd.icon; }
+  else if(p > 0.66){ cls = 'g3'; icon = cd.icon; }
+  else if(p > 0.33){ cls = 'g2'; icon = '🌿'; }
+
+  const badges = [];
+  if(crop.weed) badges.push('<i class="bd">🍂</i>');
+  if(crop.pest) badges.push('<i class="bd">🐛</i>');
+  if(crop.water) badges.push('<i class="bd">💧' + crop.water + '</i>');
+
+  const readyTag = p >= 1 ? '<div class="rtag">' + (c.mode === 'own' ? '可收获' : '可偷') + '</div>' : '';
+  const bar = p < 1 ? '<div class="bar"><i style="width:' + (p * 100).toFixed(1) + '%"></i></div>' : '';
+  const timer = p < 1 ? '<div class="timer">' + fmtTime(c.remain) + '</div>' : '';
+  const stolen = (p >= 1 && crop.stolen) ? '<div class="stolen">被' + crop.stolen + '偷过</div>' : '';
+
+  return readyTag + '<div class="badges">' + badges.join('') + '</div>' +
+    '<div class="plant ' + cls + '">' + icon + '</div>' +
+    '<div class="cname">' + cd.name + '</div>' + bar + timer + stolen;
+}
+function ownCtx(i){
+  const p = state.plots[i];
+  const prog = progressOf(p);
+  return {mode:'own', i, locked:!p.unlocked, needLv:p.needLv, price:p.price,
+          soil:p.soil, crop:p.crop, prog, remain: remainOf(p)};
+}
+function friendCtx(fi, pi){
+  const p = state.friends[fi].plots[pi];
+  const prog = progressOf(p);
+  return {mode:'friend', fi, pi, soil:0, crop:p.crop, prog, remain: remainOf(p)};
+}
+function paint(key, ctx){
+  const el = CELLS.get(key);
+  if(!el) return;
+  const s = cellSig(ctx);
+  if(el.dataset.sig !== s){
+    el.dataset.sig = s;
+    el.className = 'plot soil' + (ctx.soil || 0) + (ctx.locked ? ' locked' : '');
+    el.innerHTML = cellHTML(ctx);
+  }
+  if(ctx.crop && ctx.prog < 1){
+    const bar = el.querySelector('.bar i');
+    if(bar) bar.style.width = (ctx.prog * 100).toFixed(1) + '%';
+    const tm = el.querySelector('.timer');
+    if(tm){ const t = fmtTime(ctx.remain); if(tm.textContent !== t) tm.textContent = t; }
+  }
+}
+
+/* ---------------------------- 页面框架 ---------------------------- */
+const TABS = [
+  {k:'farm',    label:'🌱 我的农场'},
+  {k:'friends', label:'👥 好友'},
+  {k:'shop',    label:'🏪 种子商店'},
+  {k:'bag',     label:'🎒 仓库'},
+  {k:'tasks',   label:'📋 任务'}
+];
+function renderTabs(){
+  const el = document.getElementById('tabs');
+  el.innerHTML = TABS.map(t =>
+    '<button class="tab' + ((tab === t.k || (tab === 'friend' && t.k === 'friends')) ? ' on' : '') + '" onclick="go(\'' + t.k + '\')">' + t.label + '</button>'
+  ).join('');
+}
+function go(t){
+  tab = t;
+  if(t !== 'friend') curFriend = null;
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function render(){
+  updateHUD();
+  renderTabs();
+  if(tab === 'farm') renderFarm();
+  else if(tab === 'friends') renderFriends();
+  else if(tab === 'friend') renderFriendFarm(curFriend);
+  else if(tab === 'shop') renderShop();
+  else if(tab === 'bag') renderBag();
+  else if(tab === 'tasks') renderTasks();
+}
+function logHTML(){
+  if(!state.log.length) return '<li class="empty">还没有动态，种点什么吧～</li>';
+  return state.log.slice(0, 12).map(x => '<li>' + x.m + '</li>').join('');
+}
+function taskMiniHTML(){
+  return TASKS.map(t => {
+    const cur = Math.min(state.daily.tasks[t.k] || 0, t.target);
+    const done = cur >= t.target;
+    return '<div class="tinyrow"><span>' + t.name + '</span><b>' + cur + '/' + t.target + (done ? ' ✅' : '') + '</b></div>';
+  }).join('');
+}
+function bagValue(){
+  let v = 0;
+  for(const k in state.bag) if(CROP_MAP[k]) v += state.bag[k] * CROP_MAP[k].sell;
+  return v;
+}
+function unlockedCount(){ return state.plots.filter(p => p.unlocked).length; }
+
+/* ---------------------------- 我的农场 ---------------------------- */
+function renderFarm(){
+  curFriend = null;
+  const view = document.getElementById('view');
+  view.innerHTML =
+    '<div class="farm-wrap">' +
+      '<section class="scene">' +
+        '<div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>' +
+        '<div class="scene-bar">' +
+          '<div class="scene-title">🌾 我的农场<span class="hint">点击地块种植 / 浇水 / 收获</span></div>' +
+          '<div class="quick">' +
+            '<button class="mini green" onclick="harvestAll()">一键收菜</button>' +
+            '<button class="mini" onclick="waterAll()">全部浇水</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid" id="plots"></div>' +
+        '<div class="scene-foot">土地 ' + unlockedCount() + '/' + state.plots.length +
+          ' · 今日剩余偷菜 ' + stealLeft() + ' 次 · 仓库估值 ' + fmtN(bagValue()) + ' 💰' +
+          (state.dog ? ' · 🐕 看家狗在岗' : '') + '</div>' +
+      '</section>' +
+      '<aside class="panel">' +
+        '<div class="card"><div class="card-h">农场动态<span class="sub">最近 12 条</span></div>' +
+          '<ul class="log">' + logHTML() + '</ul></div>' +
+        '<div class="card"><div class="card-h">今日任务<span class="sub"><a href="javascript:go(\'tasks\')" style="color:#8a5a2a">去领奖</a></span></div>' +
+          taskMiniHTML() + '</div>' +
+        '<div class="card"><div class="card-h">小提示</div>' +
+          '<div class="tinyrow"><span>🍂 杂草</span><b>生长 -22%</b></div>' +
+          '<div class="tinyrow"><span>🐛 虫子</span><b>生长 -20%</b></div>' +
+          '<div class="tinyrow"><span>💧 浇水</span><b>每季最多 2 次</b></div>' +
+          '<div class="tinyrow"><span>🏠 好友会来偷菜</span><b>养狗可防</b></div>' +
+        '</div>' +
+      '</aside>' +
+    '</div>';
+
+  const wrap = document.getElementById('plots');
+  CELLS.clear();
+  wrap.innerHTML = '';
+  state.plots.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'plot';
+    el.onclick = () => openPlot(i);
+    wrap.appendChild(el);
+    CELLS.set('o' + i, el);
+    paint('o' + i, ownCtx(i));
+  });
+}
+function mountFriend(fi){
+  const wrap = document.getElementById('fplots');
+  if(!wrap) return;
+  CELLS.clear();
+  wrap.innerHTML = '';
+  state.friends[fi].plots.forEach((p, pi) => {
+    const el = document.createElement('div');
+    el.className = 'plot';
+    el.onclick = () => openFriendPlot(fi, pi);
+    wrap.appendChild(el);
+    CELLS.set('f' + fi + 'p' + pi, el);
+    paint('f' + fi + 'p' + pi, friendCtx(fi, pi));
+  });
+}
+
+/* ---------------------------- 地块操作面板 ---------------------------- */
+function openSheet(title, body, foot){
+  const m = document.getElementById('modal');
+  m.innerHTML =
+    '<div class="mask" onclick="if(event.target===this)closeSheet()">' +
+      '<div class="sheet">' +
+        '<div class="sheet-h"><span>' + title + '</span><button class="x" onclick="closeSheet()">✕</button></div>' +
+        '<div class="sheet-b">' + body + '</div>' +
+        (foot ? '<div class="sheet-f">' + foot + '</div>' : '') +
+      '</div>' +
+    '</div>';
+  m.classList.add('on');
+}
+function closeSheet(){
+  const m = document.getElementById('modal');
+  m.classList.remove('on');
+  m.innerHTML = '';
+}
+function openPlot(i){
+  const p = state.plots[i];
+
+  if(!p.unlocked){
+    const canLevel = state.player.level >= p.needLv;
+    const canCoin = state.player.coins >= p.price;
+    openSheet('🔒 开垦新土地',
+      '<div class="kv"><span>需要等级</span><b>Lv.' + p.needLv + '（当前 Lv.' + state.player.level + '）</b></div>' +
+      '<div class="kv"><span>开垦费用</span><b>' + fmtN(p.price) + ' 💰（现有 ' + fmtN(state.player.coins) + '）</b></div>' +
+      '<div class="note">每块新土地都能多种一茬作物，土地越多，收益滚得越快。</div>',
+      '<button class="btn' + (canLevel && canCoin ? '' : ' ghost') + '" onclick="unlock(' + i + ')"' +
+        (canLevel && canCoin ? '' : ' disabled') + '>开垦这块地</button>' +
+      '<button class="btn ghost" onclick="closeSheet()">再等等</button>');
+    return;
+  }
+
+  const crop = p.crop;
+
+  if(!crop){
+    const owned = CROPS.filter(c => (state.seeds[c.id] || 0) > 0 && state.player.level >= c.lv);
+    const lockedOwned = CROPS.filter(c => (state.seeds[c.id] || 0) > 0 && state.player.level < c.lv);
+    const seedBtns = owned.map(c =>
+      '<button class="seedbtn" onclick="plant(' + i + ',\'' + c.id + '\')">' +
+        '<span>' + c.icon + '</span><span>' + c.name + '</span>' +
+        '<span class="cnt">×' + (state.seeds[c.id] || 0) + '</span></button>'
+    ).join('');
+    const emptyTip = owned.length ? '' : '<div class="note">背包里没有能种的种子了，去商店买几包吧。</div>';
+    const lockTip = lockedOwned.length
+      ? '<div class="note">等级不够，暂不能种：' + lockedOwned.map(c => c.icon + c.name + '（Lv.' + c.lv + '）').join('、') + '</div>'
+      : '';
+    openSheet('🌱 第 ' + (i + 1) + ' 块地 · ' + SOILS[p.soil].name,
+      '<div class="note">选一颗种子播下去。种子可以在商店买到，收获后作物进仓库，卖出去才是金币。</div>' +
+      '<div style="margin-top:8px;font-weight:800;font-size:12px;color:#8a5a2a">我的种子</div>' +
+      '<div class="seedlist">' + seedBtns + '</div>' + emptyTip + lockTip +
+      soilBlock(i),
+      '<button class="btn ghost" onclick="closeSheet();go(\'shop\')">去商店买种子</button>');
+    return;
+  }
+
+  const cd = CROP_MAP[crop.id];
+  const prog = progressOf(p);
+  const ready = prog >= 1;
+  const remain = remainOf(p);
+
+  let body =
+    '<div class="kv"><span>作物</span><b>' + cd.icon + ' ' + cd.name + ' ×' + cd.yield + '</b></div>' +
+    '<div class="kv"><span>状态</span><b>' + (ready ? '✅ 已成熟' : '生长中 ' + (prog * 100).toFixed(0) + '%') + '</b></div>' +
+    (ready ? '' : '<div class="kv"><span>预计剩余</span><b>' + fmtTime(remain) + '</b></div>') +
+    '<div class="kv"><span>土地</span><b>' + SOILS[p.soil].name + '</b></div>' +
+    '<div class="kv"><span>浇水</span><b>' + (crop.water || 0) + '/2</b></div>' +
+    (crop.weed ? '<div class="kv"><span>杂草</span><b style="color:#c05a1e">🍂 有杂草，生长变慢</b></div>' : '') +
+    (crop.pest ? '<div class="kv"><span>虫子</span><b style="color:#c05a1e">🐛 有虫子，生长变慢</b></div>' : '') +
+    (crop.stolen ? '<div class="kv"><span>被偷</span><b style="color:#b0402a">' + crop.stolen + ' 偷走 1 个</b></div>' : '');
+
+  const acts = [];
+  if(ready){
+    acts.push('<button class="btn wide" onclick="harvest(' + i + ')">🧺 收获（+' + cd.exp + ' 经验）</button>');
+  }else{
+    if((crop.water || 0) < 2) acts.push('<button class="btn" onclick="water(' + i + ')">💧 浇水</button>');
+    if(crop.weed) acts.push('<button class="btn warn" onclick="weedOwn(' + i + ')">🍂 除草</button>');
+    if(crop.pest) acts.push('<button class="btn warn" onclick="pestOwn(' + i + ')">🐛 除虫</button>');
+  }
+  if(state.items.fer > 0 && !ready) acts.push('<button class="btn ghost" onclick="useItem(' + i + ',\'fer\')">🧪 化肥 ×' + state.items.fer + '</button>');
+  if(state.items.pesti > 0 && crop.pest) acts.push('<button class="btn ghost" onclick="useItem(' + i + ',\'pesti\')">🧴 杀虫剂 ×' + state.items.pesti + '</button>');
+  if(state.items.herb > 0 && crop.weed) acts.push('<button class="btn ghost" onclick="useItem(' + i + ',\'herb\')">🧹 除草剂 ×' + state.items.herb + '</button>');
+  acts.push('<button class="btn ghost" onclick="destroyPlot(' + i + ')">❌ 铲除</button>');
+
+  body += '<div class="actiongrid">' + acts.join('') + '</div>' + soilBlock(i);
+  openSheet(cd.icon + ' ' + cd.name + ' · 第 ' + (i + 1) + ' 块地', body, '');
+}
+function soilBlock(i){
+  const p = state.plots[i];
+  const next = p.soil + 1;
+  if(next >= SOILS.length) return '<div class="note">这块地已经是最高级的' + SOILS[p.soil].name + '了。</div>';
+  const s = SOILS[next];
+  const ok = state.player.level >= s.lv && state.player.coins >= s.cost;
+  return '<div class="note" style="margin-top:10px">🏞️ 升级为 <b>' + s.name + '</b>：' + s.desc +
+    '，需要 Lv.' + s.lv + ' + ' + fmtN(s.cost) + ' 💰</div>' +
+    '<button class="btn wide' + (ok ? '' : ' ghost') + '" style="margin-top:6px" onclick="upgradeSoil(' + i + ')"' +
+    (ok ? '' : ' disabled') + '>升级土地</button>';
+}
+function openFriendPlot(fi, pi){
+  const f = state.friends[fi];
+  const p = f.plots[pi];
+  const crop = p.crop;
+  const head = '<div class="kv"><span>地主</span><b>' + f.avatar + ' ' + f.name + '（Lv.' + f.lv + '）</b></div>' +
+    '<div class="kv"><span>看家狗</span><b>' + (f.dog ? '🐕 有（偷菜 30% 被咬）' : '无') + '</b></div>' +
+    '<div class="kv"><span>今日剩余偷菜</span><b>' + stealLeft() + ' 次</b></div>';
+
+  if(!crop){
+    openSheet('🌱 ' + f.name + ' 的空地', head + '<div class="note">这块地刚被收过，过一会儿主人会重新种上。</div>',
+      '<button class="btn ghost" onclick="closeSheet()">知道了</button>');
+    return;
+  }
+
+  const cd = CROP_MAP[crop.id];
+  const prog = progressOf(p);
+  const ready = prog >= 1;
+  let body = head +
+    '<div class="kv"><span>作物</span><b>' + cd.icon + ' ' + cd.name + '</b></div>' +
+    '<div class="kv"><span>状态</span><b>' + (ready ? '✅ 成熟了' : '生长中 ' + (prog * 100).toFixed(0) + '%，' + fmtTime(remainOf(p))) + '</b></div>' +
+    (crop.weed ? '<div class="kv"><span>杂草</span><b style="color:#c05a1e">🍂 需要帮忙</b></div>' : '') +
+    (crop.pest ? '<div class="kv"><span>虫子</span><b style="color:#c05a1e">🐛 需要帮忙</b></div>' : '');
+
+  const acts = [];
+  if(ready) acts.push('<button class="btn" onclick="steal(' + fi + ',' + pi + ')">🕵️ 偷一个</button>');
+  if(crop.weed) acts.push('<button class="btn ghost" onclick="helpFriend(' + fi + ',' + pi + ',\'weed\')">🍂 帮忙除草</button>');
+  if(crop.pest) acts.push('<button class="btn ghost" onclick="helpFriend(' + fi + ',' + pi + ',\'pest\')">🐛 帮忙除虫</button>');
+  if(!acts.length) acts.push('<button class="btn ghost" disabled>暂时帮不上忙</button>');
+  body += '<div class="actiongrid">' + acts.join('') + '</div>' +
+    '<div class="note">偷菜每天最多 ' + STEAL_LIMIT + ' 次，每块地只能偷 1 个；帮好友除草除虫能加经验还能提升亲密度。</div>';
+  openSheet('👀 ' + f.name + ' 的农场', body,
+    '<button class="btn ghost" onclick="closeSheet()">继续逛</button>');
+}
+
+/* ---------------------------- 农事操作 ---------------------------- */
+function plant(i, cropId){
+  const p = state.plots[i];
+  const c = CROP_MAP[cropId];
+  if(!p || !p.unlocked || p.crop) return;
+  if(state.player.level < c.lv) return toast('等级不够，Lv.' + c.lv + ' 才能种', 'bad');
+  if((state.seeds[cropId] || 0) <= 0) return toast('没有' + c.name + '种子了', 'bad');
+  state.seeds[cropId]--;
+  p.crop = {id:cropId, plantedAt: Date.now(), water:0, weed:false, pest:false, stolen:null};
+  state.daily.tasks.plant++;
+  state.stats.plant++;
+  gainExp(1);
+  log('🌱 种下 ' + c.name + '，' + fmtTime(c.time * 1000 * SOILS[p.soil].mul) + '后成熟');
+  toast('种下 ' + c.icon + c.name);
+  save(); closeSheet(); refreshCurrent();
+}
+function water(i){
+  const p = state.plots[i];
+  if(!p.crop) return;
+  if(progressOf(p) >= 1) return toast('已经熟了，赶紧收吧');
+  if((p.crop.water || 0) >= 2) return toast('这季已经浇过两次水了');
+  p.crop.water = (p.crop.water || 0) + 1;
+  gainExp(1);
+  log('💧 给' + CROP_MAP[p.crop.id].name + '浇了水');
+  toast('💧 浇水成功，成熟更快了');
+  save(); closeSheet(); refreshCurrent();
+}
+function weedOwn(i){
+  const p = state.plots[i];
+  if(!p.crop || !p.crop.weed) return;
+  p.crop.weed = false;
+  state.daily.tasks.weed++;
+  gainExp(2);
+  log('🍂 清掉了' + CROP_MAP[p.crop.id].name + '地里的杂草');
+  toast('除草完成 +2 经验', 'ok');
+  save(); closeSheet(); refreshCurrent();
+}
+function pestOwn(i){
+  const p = state.plots[i];
+  if(!p.crop || !p.crop.pest) return;
+  p.crop.pest = false;
+  state.daily.tasks.weed++;
+  gainExp(2);
+  log('🐛 捉掉了' + CROP_MAP[p.crop.id].name + '地里的虫子');
+  toast('除虫完成 +2 经验', 'ok');
+  save(); closeSheet(); refreshCurrent();
+}
+function harvest(i){
+  const p = state.plots[i];
+  if(!p.crop) return;
+  if(progressOf(p) < 1) return toast('还没熟呢');
+  const c = CROP_MAP[p.crop.id];
+  const stolen = p.crop.stolen ? 1 : 0;
+  const amount = Math.max(1, c.yield - stolen);
+  state.bag[c.id] = (state.bag[c.id] || 0) + amount;
+  state.stats.harvest++;
+  state.daily.tasks.harvest++;
+  p.crop = null;
+  gainExp(c.exp);
+  log('🧺 收获 ' + c.name + ' ×' + amount + '（+' + c.exp + ' 经验）');
+  toast('收获 ' + c.icon + c.name + ' ×' + amount + '  +' + c.exp + ' 经验', 'ok');
+  save(); closeSheet(); refreshCurrent();
+}
+function destroyPlot(i){
+  const p = state.plots[i];
+  if(!p.crop) return;
+  const cd = CROP_MAP[p.crop.id];
+  if(progressOf(p) >= 1){
+    if(!confirm('这块地的' + cd.name + '已经成熟，确定铲掉吗？（不会进仓库）')) return;
+  }else{
+    if(!confirm('确定铲掉地里的' + cd.name + '吗？种子不会退回。')) return;
+  }
+  p.crop = null;
+  log('❌ 铲掉了地里的' + cd.name);
+  save(); closeSheet(); refreshCurrent();
+}
+function harvestAll(){
+  let n = 0, exp = 0;
+  state.plots.forEach((p, i) => {
+    if(p.crop && progressOf(p) >= 1){
+      const c = CROP_MAP[p.crop.id];
+      const stolen = p.crop.stolen ? 1 : 0;
+      const amount = Math.max(1, c.yield - stolen);
+      state.bag[c.id] = (state.bag[c.id] || 0) + amount;
+      state.stats.harvest++; state.daily.tasks.harvest++;
+      p.crop = null; n++; exp += c.exp;
+      log('🧺 收获 ' + c.name + ' ×' + amount);
+    }
+  });
+  if(!n) return toast('暂时没有成熟的作物');
+  gainExp(exp);
+  toast('一键收菜 ' + n + ' 块地，+' + exp + ' 经验', 'ok');
+  save(); refreshCurrent();
+}
+function waterAll(){
+  let n = 0;
+  state.plots.forEach(p => {
+    if(p.crop && progressOf(p) < 1 && (p.crop.water || 0) < 2){ p.crop.water = (p.crop.water || 0) + 1; n++; }
+  });
+  if(!n) return toast('没有需要浇水的地块');
+  gainExp(n);
+  log('💧 给 ' + n + ' 块地浇了水');
+  toast('浇了 ' + n + ' 块地 +' + n + ' 经验', 'ok');
+  save(); refreshCurrent();
+}
+function useItem(i, kind){
+  const p = state.plots[i];
+  if(!p.crop) return;
+  if((state.items[kind] || 0) <= 0) return toast('道具不够了');
+  if(kind === 'fer'){
+    if(progressOf(p) >= 1) return toast('已经熟了');
+    const c = CROP_MAP[p.crop.id];
+    const total = c.time * 1000 * SOILS[p.soil].mul;
+    p.crop.plantedAt -= total * 0.3;
+    state.items.fer--;
+    toast('🧪 化肥生效，催熟 30%');
+  }else if(kind === 'pesti'){
+    if(!p.crop.pest) return toast('这块地没有虫子');
+    p.crop.pest = false; state.items.pesti--;
+    toast('🐛 虫子已消灭');
+  }else if(kind === 'herb'){
+    if(!p.crop.weed) return toast('这块地没有杂草');
+    p.crop.weed = false; state.items.herb--;
+    toast('🍂 杂草已清除');
+  }
+  save(); closeSheet(); refreshCurrent();
+}
+function unlock(i){
+  const p = state.plots[i];
+  if(p.unlocked) return;
+  if(state.player.level < p.needLv) return toast('等级不够，需要 Lv.' + p.needLv, 'bad');
+  if(state.player.coins < p.price) return toast('金币不够，还差 ' + fmtN(p.price - state.player.coins), 'bad');
+  state.player.coins -= p.price;
+  p.unlocked = true;
+  gainExp(10);
+  log('🏞️ 开垦了第 ' + (i + 1) + ' 块土地');
+  toast('开垦成功！又多了一块地', 'ok');
+  save(); closeSheet(); refreshCurrent();
+}
+function upgradeSoil(i){
+  const p = state.plots[i];
+  const next = p.soil + 1;
+  if(next >= SOILS.length) return;
+  const s = SOILS[next];
+  if(state.player.level < s.lv) return toast('需要 Lv.' + s.lv, 'bad');
+  if(state.player.coins < s.cost) return toast('金币不够', 'bad');
+  state.player.coins -= s.cost;
+  p.soil = next;
+  gainExp(8);
+  log('🏞️ 第 ' + (i + 1) + ' 块地升级为' + s.name);
+  toast('土地升级为' + s.name + '！' + s.desc, 'ok');
+  save(); closeSheet(); refreshCurrent();
+}
+
+/* ---------------------------- 商店 ---------------------------- */
+function renderShop(){
+  const p = state.player;
+  const seeds = CROPS.map(c => {
+    const lock = p.level < c.lv;
+    return '<div class="item' + (lock ? ' lock' : '') + '">' +
+      '<div class="row1"><div class="ico">' + c.icon + '</div><div>' +
+        '<div class="nm">' + c.name + '</div>' +
+        '<div class="tagm">' + (lock ? '🔒 需要 Lv.' + c.lv : '种子 · 已有 ' + (state.seeds[c.id] || 0)) + '</div>' +
+      '</div></div>' +
+      '<div class="meta">种子 <b>' + fmtN(c.seed) + '</b> 💰<br>成熟 ' + c.time + ' 秒 · 产量 ' + c.yield +
+        '<br>卖出 <b>' + fmtN(c.sell) + '</b> 💰/个 · 经验 ' + c.exp + '</div>' +
+      '<button class="btn wide" onclick="buySeed(\'' + c.id + '\')"' + (lock ? ' disabled' : '') + '>买 1 包</button>' +
+    '</div>';
+  }).join('');
+
+  const items = Object.values(ITEMS).map(it =>
+    '<div class="item">' +
+      '<div class="row1"><div class="ico">' + it.icon + '</div><div>' +
+        '<div class="nm">' + it.name + '</div>' +
+        '<div class="tagm">已有 ' + (state.items[it.key] || 0) + '</div></div></div>' +
+      '<div class="meta">' + it.desc + '</div>' +
+      '<button class="btn wide ghost" onclick="buyItem(\'' + it.key + '\')">' + fmtN(it.price) + ' 💰 购买</button>' +
+    '</div>'
+  ).join('');
+
+  document.getElementById('view').innerHTML =
+    '<div class="page-h"><div><h2>🏪 种子商店</h2><p>金币 ' + fmtN(p.coins) + ' · 等级 Lv.' + p.level + '，升级会解锁更值钱的作物</p></div></div>' +
+    '<div class="shop-grid">' + seeds + '</div>' +
+    '<div class="page-h" style="margin-top:18px"><div><h2>🧰 农具道具</h2><p>化肥催熟、杀虫除草，临时救急很好用</p></div></div>' +
+    '<div class="shop-grid">' + items + dogCard() + '</div>';
+}
+function dogCard(){
+  if(state.dog){
+    return '<div class="item"><div class="row1"><div class="ico">🐕</div><div><div class="nm">看家狗</div>' +
+      '<div class="tagm">已养 · 在岗</div></div></div>' +
+      '<div class="meta">好友来偷菜的几率降低 70%，现在很少丢菜了。</div>' +
+      '<button class="btn wide ghost" disabled>已拥有</button></div>';
+  }
+  const lock = state.player.level < 5;
+  return '<div class="item"><div class="row1"><div class="ico">🐕</div><div><div class="nm">看家狗</div>' +
+    '<div class="tagm">' + (lock ? '🔒 需要 Lv.5' : '一次性购买 · 永久') + '</div></div></div>' +
+    '<div class="meta">好友来偷菜的几率降低 70%，离线也守家。价格 1,500 💰</div>' +
+    '<button class="btn wide" onclick="buyDog()"' + (lock ? ' disabled' : '') + '>买一只</button></div>';
+}
+function buyDog(){
+  if(state.dog) return toast('已经养了一只狗');
+  if(state.player.level < 5) return toast('需要 Lv.5 才能养狗', 'bad');
+  if(state.player.coins < 1500) return toast('金币不够，需要 1,500', 'bad');
+  state.player.coins -= 1500;
+  state.dog = true;
+  log('🐕 买了一只小土狗，从此有人看家');
+  toast('🐕 看家狗上岗！偷菜贼要掂量一下了', 'ok');
+  save(); renderShop(); updateHUD();
+}
+function buySeed(id){
+  const c = CROP_MAP[id];
+  if(state.player.level < c.lv) return toast('等级不够', 'bad');
+  if(state.player.coins < c.seed) return toast('金币不够', 'bad');
+  state.player.coins -= c.seed;
+  state.seeds[id] = (state.seeds[id] || 0) + 1;
+  toast('买了 1 包' + c.name + '种子', 'ok');
+  save(); renderShop(); updateHUD();
+}
+function buyItem(key){
+  const it = ITEMS[key];
+  if(state.player.coins < it.price) return toast('金币不够', 'bad');
+  state.player.coins -= it.price;
+  state.items[key] = (state.items[key] || 0) + 1;
+  toast('买了 ' + it.icon + it.name + ' ×1', 'ok');
+  save(); renderShop(); updateHUD();
+}
+
+/* ---------------------------- 仓库 ---------------------------- */
+function renderBag(){
+  const keys = Object.keys(state.bag).filter(k => state.bag[k] > 0 && CROP_MAP[k]);
+  const rows = keys.length ? keys.map(k => {
+    const c = CROP_MAP[k];
+    return '<div class="rowline">' +
+      '<div class="ico">' + c.icon + '</div>' +
+      '<div class="grow"><div class="nm">' + c.name + ' ×' + state.bag[k] + '</div>' +
+        '<div class="sub">单价 ' + fmtN(c.sell) + ' 💰 · 小计 ' + fmtN(c.sell * state.bag[k]) + ' 💰</div></div>' +
+      '<div class="ops"><button class="mini" onclick="sellCrop(\'' + k + '\',false)">卖 1 个</button>' +
+        '<button class="mini green" onclick="sellCrop(\'' + k + '\',true)">全卖</button></div>' +
+    '</div>';
+  }).join('') : '<div class="card" style="text-align:center;color:#96753f">仓库空空如也，先去收点菜吧～</div>';
+
+  document.getElementById('view').innerHTML =
+    '<div class="page-h"><div><h2>🎒 仓库</h2><p>共 ' + keys.length + ' 种作物 · 总价值 ' + fmtN(bagValue()) + ' 💰</p></div>' +
+      '<button class="btn" onclick="sellAll()" ' + (keys.length ? '' : 'disabled') + '>一键卖出全部</button></div>' +
+    rows;
+}
+function sellCrop(id, all){
+  const have = state.bag[id] || 0;
+  if(have <= 0) return;
+  const c = CROP_MAP[id];
+  const n = all ? have : 1;
+  state.bag[id] = have - n;
+  const gain = c.sell * n;
+  state.player.coins += gain;
+  state.stats.earn += gain;
+  log('💰 卖出 ' + c.name + ' ×' + n + '，收入 ' + fmtN(gain) + ' 金币');
+  toast('卖出 ' + c.name + ' ×' + n + '，+' + fmtN(gain) + ' 💰', 'ok');
+  save(); renderBag(); updateHUD();
+}
+function sellAll(){
+  let total = 0, kinds = 0;
+  for(const k in state.bag){
+    if(!CROP_MAP[k] || state.bag[k] <= 0) continue;
+    total += CROP_MAP[k].sell * state.bag[k];
+    kinds++;
+    state.bag[k] = 0;
+  }
+  if(!total) return toast('仓库里没有可卖的作物');
+  state.player.coins += total;
+  state.stats.earn += total;
+  log('💰 一次性卖出 ' + kinds + ' 种作物，收入 ' + fmtN(total) + ' 金币');
+  toast('卖出 ' + kinds + ' 种作物，+' + fmtN(total) + ' 💰', 'ok');
+  save(); renderBag(); updateHUD();
+}
+
+/* ---------------------------- 好友 ---------------------------- */
+function affinityName(v){
+  if(v >= 120) return '挚友';
+  if(v >= 60) return '好友';
+  if(v >= 20) return '熟人';
+  return '点头之交';
+}
+function renderFriends(){
+  const ranking = [{name: state.player.name + '（我）', avatar: state.player.avatar, lv: state.player.level, me: true, coins: state.player.coins}]
+    .concat(state.friends.map(f => ({name:f.name, avatar:f.avatar, lv:f.lv, coins:0, me:false})))
+    .sort((a,b) => b.lv - a.lv || b.coins - a.coins);
+
+  const rankHTML = ranking.slice(0, 6).map((r, i) =>
+    '<div class="rank"><span class="no ' + (i < 3 ? 'g' + (i + 1) : '') + '">' + (i + 1) + '</span>' +
+    '<span>' + r.avatar + '</span><span class="' + (r.me ? 'me' : '') + '" style="flex:1">' + r.name + '</span>' +
+    '<b>Lv.' + r.lv + '</b></div>'
+  ).join('');
+
+  const cards = state.friends.map((f, i) => {
+    const ready = f.plots.filter(p => p.crop && progressOf(p) >= 1).length;
+    const trouble = f.plots.filter(p => p.crop && (p.crop.weed || p.crop.pest)).length;
+    return '<div class="fcard">' +
+      '<div class="top"><div class="fav">' + f.avatar + '</div><div>' +
+        '<div class="fname">' + f.name + ' <span style="font-size:11px;color:#a4722f">Lv.' + f.lv + '</span></div>' +
+        '<div class="fmeta">' + (f.dog ? '🐕 有狗看家' : '🏠 没养狗') + ' · 亲密度 ' + f.affection + '（' + affinityName(f.affection) + '）</div>' +
+      '</div></div>' +
+      '<div class="affline"><i style="width:' + clamp(f.affection / 120 * 100, 0, 100) + '%"></i></div>' +
+      '<div class="fmeta">「' + f.say + '」</div>' +
+      '<div class="fmeta">🌱 ' + f.plots.length + ' 块地 · 成熟 ' + ready + ' 块 · 需帮忙 ' + trouble + ' 处</div>' +
+      '<div class="ops" style="display:flex;gap:6px">' +
+        '<button class="btn" style="flex:1" onclick="visitFriend(' + i + ')">去串门</button>' +
+        '<button class="btn ghost" onclick="gift(' + i + ')">送🎁</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  document.getElementById('view').innerHTML =
+    '<div class="page-h"><div><h2>👥 好友农场</h2><p>每天可以偷 ' + STEAL_LIMIT + ' 次菜；帮好友除草除虫能加经验与亲密度</p></div>' +
+      '<div class="pill" style="background:#fffdf5;color:#8a5a2a;border-color:#e2c79b">今日剩余偷菜 <b style="color:#4fae2c">' + stealLeft() + '</b> 次</div></div>' +
+    '<div class="farm-wrap"><div>' +
+      '<div class="friend-grid">' + cards + '</div>' +
+    '</div><aside class="panel">' +
+      '<div class="card"><div class="card-h">好友等级榜</div>' + rankHTML + '</div>' +
+      '<div class="card"><div class="card-h">偷菜小抄</div>' +
+        '<div class="tinyrow"><span>有狗的好友</span><b>30% 被咬罚款 25</b></div>' +
+        '<div class="tinyrow"><span>每块地</span><b>只能偷 1 个</b></div>' +
+        '<div class="tinyrow"><span>被偷的菜</span><b>收获时少 1 个</b></div>' +
+        '<div class="note">在好友家帮除草除虫不消耗次数，还能顺手拿经验，收益比偷菜稳。</div>' +
+      '</div>' +
+    '</aside></div>';
+}
+function visitFriend(fi){
+  curFriend = fi;
+  tab = 'friend';
+  render();
+}
+function renderFriendFarm(fi){
+  const f = state.friends[fi];
+  if(!f){ go('friends'); return; }
+  const ready = f.plots.filter(p => p.crop && progressOf(p) >= 1).length;
+  const trouble = f.plots.filter(p => p.crop && (p.crop.weed || p.crop.pest)).length;
+
+  document.getElementById('view').innerHTML =
+    '<div class="farm-wrap">' +
+      '<section class="scene friend">' +
+        '<div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>' +
+        '<div class="fhead">' +
+          '<span style="font-size:20px">' + f.avatar + '</span> ' + f.name + ' 的农场 · Lv.' + f.lv +
+          ' <span style="font-weight:600;font-size:12px">' + (f.dog ? '🐕 有狗看家' : '🏠 没养狗') + '</span>' +
+          '<span style="margin-left:auto;display:flex;gap:6px">' +
+            '<button class="mini" onclick="gift(' + fi + ')">送🎁 20💰</button>' +
+            '<button class="mini" onclick="go(\'friends\')">返回</button>' +
+          '</span>' +
+        '</div>' +
+        '<div class="grid" id="fplots"></div>' +
+        '<div class="scene-foot">成熟 ' + ready + ' 块 · 需要帮忙 ' + trouble + ' 处 · 点击地块操作</div>' +
+      '</section>' +
+      '<aside class="panel">' +
+        '<div class="card"><div class="card-h">' + f.name + '</div>' +
+          '<div class="kv"><span>等级</span><b>Lv.' + f.lv + '</b></div>' +
+          '<div class="kv"><span>亲密度</span><b>' + f.affection + ' · ' + affinityName(f.affection) + '</b></div>' +
+          '<div class="kv"><span>土地</span><b>' + f.plots.length + ' 块</b></div>' +
+          '<div class="kv"><span>今日偷菜余额</span><b>' + stealLeft() + ' 次</b></div>' +
+          '<div class="note">「' + f.say + '」</div>' +
+        '</div>' +
+        '<div class="card"><div class="card-h">他的农场动态</div>' +
+          '<div class="tinyrow"><span>可以偷的菜</span><b>' + ready + ' 块</b></div>' +
+          '<div class="tinyrow"><span>杂草/虫子</span><b>' + trouble + ' 处</b></div>' +
+          '<div class="note">每块地只能偷 1 个，偷完主人过一会儿会重新种上。</div>' +
+        '</div>' +
+      '</aside>' +
+    '</div>';
+  mountFriend(fi);
+}
+function steal(fi, pi){
+  const f = state.friends[fi];
+  const p = f.plots[pi];
+  if(!p.crop) return;
+  if(progressOf(p) < 1) return toast('还没熟，等熟了再来');
+  ensureDaily();
+  if(stealLeft() <= 0) return toast('今天的偷菜次数用完了，明天再来', 'bad');
+
+  if(f.dog){
+    if((state.items.dogfood || 0) > 0){
+      state.items.dogfood--;
+      toast('🍖 先喂了狗，它摇摇尾巴走开了');
+    }else if(Math.random() < 0.3){
+      const fine = Math.min(25, state.player.coins);
+      state.player.coins -= fine;
+      f.affection = Math.max(0, f.affection - 2);
+      log('🐕 在' + f.name + '家偷菜被狗发现，罚了 ' + fine + ' 金币');
+      toast('🐕 被大狗发现了！罚款 ' + fine + ' 金币', 'bad');
+      state.stealUsed++;
+      save(); closeSheet(); refreshCurrent(); updateHUD();
+      return;
+    }
+  }
+
+  const c = CROP_MAP[p.crop.id];
+  state.bag[c.id] = (state.bag[c.id] || 0) + 1;
+  state.stealUsed++;
+  state.daily.tasks.steal++;
+  state.stats.steal++;
+  p.crop = null;
+  p.emptyAt = Date.now();
+  gainExp(3);
+  log('🕵️ 在' + f.name + '家偷到 ' + c.name + ' ×1');
+  toast('偷到 ' + c.icon + c.name + ' ×1，+3 经验', 'ok');
+  save(); closeSheet(); refreshCurrent();
+}
+function helpFriend(fi, pi, kind){
+  const f = state.friends[fi];
+  const p = f.plots[pi];
+  if(!p.crop) return;
+  if(kind === 'weed'){
+    if(!p.crop.weed) return;
+    p.crop.weed = false;
+  }else{
+    if(!p.crop.pest) return;
+    p.crop.pest = false;
+  }
+  state.daily.tasks.help++;
+  state.stats.help++;
+  f.affection += 3;
+  gainExp(4);
+  log('🤝 帮' + f.name + '处理了' + (kind === 'weed' ? '杂草' : '虫子') + '，亲密度 +3');
+  toast('帮了大忙：+4 经验，亲密度 +3', 'ok');
+  save(); closeSheet(); refreshCurrent();
+}
+function gift(fi){
+  const f = state.friends[fi];
+  if(state.player.coins < 20) return toast('金币不够，送礼要 20 💰', 'bad');
+  state.player.coins -= 20;
+  f.affection += 6;
+  gainExp(2);
+  log('🎁 给' + f.name + '送了一份小礼物，亲密度 +6');
+  toast('🎁 送礼成功，' + f.name + '亲密度 +6', 'ok');
+  save(); closeSheet(); refreshCurrent(); updateHUD();
+}
+
+/* ---------------------------- 任务 ---------------------------- */
+function renderTasks(){
+  const rows = TASKS.map(t => {
+    const cur = Math.min(state.daily.tasks[t.k] || 0, t.target);
+    const done = cur >= t.target;
+    const claimed = !!state.daily.claimed[t.k];
+    return '<div class="rowline">' +
+      '<div class="ico">' + (claimed ? '✅' : (done ? '🎁' : '📌')) + '</div>' +
+      '<div class="grow"><div class="nm">' + t.name + '<span style="font-size:11px;color:#a4722f;font-weight:600"> · ' + t.desc + '</span></div>' +
+        '<div class="progline"><i style="width:' + (cur / t.target * 100) + '%"></i></div>' +
+        '<div class="sub">' + cur + '/' + t.target + ' · 奖励 ' + t.coins + ' 💰 + ' + t.exp + ' 经验</div></div>' +
+      '<div class="ops"><button class="btn' + (done && !claimed ? '' : ' ghost') + '" onclick="claimTask(\'' + t.k + '\')"' +
+        (done && !claimed ? '' : ' disabled') + '>' + (claimed ? '已领取' : '领取') + '</button></div>' +
+    '</div>';
+  }).join('');
+
+  const s = state.stats;
+  document.getElementById('view').innerHTML =
+    '<div class="page-h"><div><h2>📋 每日任务</h2><p>每天 0 点刷新，做完记得领奖</p></div></div>' +
+    rows +
+    '<div class="page-h" style="margin-top:18px"><div><h2>🌾 农场档案</h2><p>一路种下来的成绩单</p></div></div>' +
+    '<div class="shop-grid">' +
+      '<div class="item"><div class="meta">等级<br><b style="font-size:20px">Lv.' + state.player.level + '</b></div><div class="meta">累计播种 ' + s.plant + ' 次</div></div>' +
+      '<div class="item"><div class="meta">累计收获<br><b style="font-size:20px">' + s.harvest + ' 次</b></div></div>' +
+      '<div class="item"><div class="meta">累计偷菜<br><b style="font-size:20px">' + s.steal + ' 次</b></div></div>' +
+      '<div class="item"><div class="meta">帮助好友<br><b style="font-size:20px">' + s.help + ' 次</b></div></div>' +
+      '<div class="item"><div class="meta">卖菜收入<br><b style="font-size:20px">' + fmtN(s.earn) + ' 💰</b></div></div>' +
+      '<div class="item"><div class="meta">土地规模<br><b style="font-size:20px">' + unlockedCount() + '/' + state.plots.length + ' 块</b></div>' +
+        '<button class="btn ghost wide" onclick="showHelp()">玩法说明</button></div>' +
+    '</div>' +
+    '<div class="page-h" style="margin-top:18px"><div><h2>⚙️ 存档</h2><p>存档保存在本机浏览器，换设备不会同步</p></div></div>' +
+    '<div class="rowline"><div class="ico">🗑️</div><div class="grow"><div class="nm">重新开始</div><div class="sub">清空当前进度，从 1 级重新种起</div></div>' +
+      '<div class="ops"><button class="btn warn" onclick="resetGame()">重置存档</button></div></div>';
+}
+function claimTask(k){
+  const t = TASKS.find(x => x.k === k);
+  if(!t) return;
+  const cur = state.daily.tasks[k] || 0;
+  if(cur < t.target) return toast('还没完成');
+  if(state.daily.claimed[k]) return toast('今天已经领过了');
+  state.daily.claimed[k] = true;
+  state.player.coins += t.coins;
+  gainExp(t.exp);
+  log('🎁 完成任务「' + t.name + '」，领到 ' + t.coins + ' 金币');
+  toast('任务奖励：' + t.coins + ' 💰 + ' + t.exp + ' 经验', 'ok');
+  save(); renderTasks(); updateHUD();
+}
+function resetGame(){
+  if(!confirm('确定要清空存档、重新开始吗？这一步不可撤销。')) return;
+  state = newState();
+  localStorage.removeItem(LS_KEY);
+  save();
+  go('farm');
+  toast('新的农场开张啦', 'ok');
+  showHelp();
+}
+function showHelp(){
+  openSheet('❓ 玩法说明',
+    '<div class="kv"><span>🌱 种植</span><b>点空地选种子</b></div>' +
+    '<div class="kv"><span>💧 浇水</span><b>每季 2 次，-8% 时间</b></div>' +
+    '<div class="kv"><span>🍂🐛 除草除虫</span><b>否则生长变慢</b></div>' +
+    '<div class="kv"><span>🧺 收菜</span><b>作物进仓库 + 经验</b></div>' +
+    '<div class="kv"><span>💰 卖菜</span><b>仓库里换金币</b></div>' +
+    '<div class="kv"><span>🕵️ 偷菜</span><b>好友成熟地每天最多 15 次</b></div>' +
+    '<div class="kv"><span>🐕 看家狗</span><b>偷有狗的人家 30% 被抓</b></div>' +
+    '<div class="kv"><span>🤝 帮忙</span><b>好友家除草除虫，+经验+亲密</b></div>' +
+    '<div class="kv"><span>🏞️ 土地</span><b>升级红/黑土地，缩短生长</b></div>' +
+    '<div class="kv"><span>🐕 看家狗</span><b>1,500 金币，永久看家</b></div>' +
+    '<div class="note">小技巧：先种短周期作物滚经验升级，等级上来再种高价值的；土地越多，收益越快。离线时作物照常生长，但好友会来偷菜。</div>',
+    '<button class="btn" onclick="closeSheet()">开始种地</button>');
+  state.seenIntro = true;
+  save();
+}
+
+/* ---------------------------- 时间驱动 ---------------------------- */
+function spawnPests(){
+  state.plots.forEach(p => {
+    if(!p.crop) return;
+    if(progressOf(p) >= 1) return;
+    if(!p.crop.weed && Math.random() < 0.045) p.crop.weed = true;
+    else if(!p.crop.pest && Math.random() < 0.04) p.crop.pest = true;
+  });
+}
+function tickFriends(){
+  const now = Date.now();
+  state.friends.forEach(f => {
+    f.plots.forEach(pl => {
+      if(!pl.crop && now - (pl.emptyAt || 0) > 22000){
+        pl.crop = {
+          id: rand(CROPS.filter(c => c.lv <= Math.max(1, f.lv))).id,
+          plantedAt: now,
+          water: 0,
+          weed: false,
+          pest: false,
+          stolen: null
+        };
+        if(Math.random() < 0.15) pl.crop.weed = true;
+      }
+    });
+  });
+}
+function simulateAway(){
+  state.plots.forEach(p => {
+    if(!p.crop) return;
+    const ready = progressOf(p) >= 1;
+    if(ready && !p.crop.stolen && Math.random() < (state.dog ? 0.12 : 0.4)){
+      const f = rand(state.friends);
+      p.crop.stolen = f.name;
+      log('🕵️ 好友' + f.name + '来农场偷走了 1 个' + CROP_MAP[p.crop.id].name);
+    }
+    if(!ready){
+      if(!p.crop.weed && Math.random() < 0.3) p.crop.weed = true;
+      if(!p.crop.pest && Math.random() < 0.22) p.crop.pest = true;
+    }
+  });
+}
+function refreshCurrent(){
+  if(tab === 'farm') renderFarm();
+  else if(tab === 'friend' && curFriend != null) renderFriendFarm(curFriend);
+  else if(tab === 'friends') renderFriends();
+  else if(tab === 'shop') renderShop();
+  else if(tab === 'bag') renderBag();
+  else if(tab === 'tasks') renderTasks();
+  updateHUD();
+  saveSoon();
+}
+function tick(){
+  ensureDaily();
+  updateHUD();
+  if(tab === 'farm'){
+    state.plots.forEach((p, i) => paint('o' + i, ownCtx(i)));
+  }else if(tab === 'friend' && curFriend != null){
+    const f = state.friends[curFriend];
+    if(f) f.plots.forEach((p, pi) => paint('f' + curFriend + 'p' + pi, friendCtx(curFriend, pi)));
+  }
+  saveSoon();
+}
+
+/* ---------------------------- 启动 ---------------------------- */
+function boot(){
+  const hadSave = load();
+  ensureDaily();
+  if(hadSave) simulateAway();
+  if(!state.seenIntro){
+    state.seenIntro = true;
+    setTimeout(showHelp, 300);
+  }
+  render();
+  save();
+  setInterval(tick, 800);
+  setInterval(() => { spawnPests(); tickFriends(); }, 5000);
+  window.addEventListener('beforeunload', save);
+}
+boot();
+</script>
+</body>
+</html>
